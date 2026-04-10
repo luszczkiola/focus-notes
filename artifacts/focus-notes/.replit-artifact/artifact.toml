@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/focus-notes/"
+title = "Focus Notes"
+version = "1.0.0"
+id = "artifacts/focus-notes"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/focus-notes/" ]
+localPort = 21516
+
+[services.development]
+run = "pnpm --filter @workspace/focus-notes run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/focus-notes", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/focus-notes", "run", "serve" ]
+
+[services.env]
+PORT = "21516"
+BASE_PATH = "/focus-notes/"

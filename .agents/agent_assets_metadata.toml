@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "AcDrwvRngcQRdjpkW3xvQ"
+uri = "file://artifacts/focus-notes/assets/images/icon.png"
+type = "image"
+title = "focus notes app icon"
