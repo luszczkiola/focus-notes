@@ -1,0 +1,9 @@
+{
+  "buildCommand": "cd artifacts/focus-notes && pnpm exec expo export --platform web --output-dir dist",
+  "outputDirectory": "artifacts/focus-notes/dist",
+  "installCommand": "pnpm install",
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/index.html" }
+  ]
+}

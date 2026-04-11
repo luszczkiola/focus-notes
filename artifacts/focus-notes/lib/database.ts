@@ -143,6 +143,14 @@ export async function getUnsyncedBrainDumps(): Promise<BrainDump[]> {
   return dumps.filter(d => !d.notion_synced);
 }
 
+export async function updateBrainDumpSynced(id: string, synced: number): Promise<void> {
+  const dumps = await readJson<BrainDump>(KEYS.brainDumps);
+  const idx = dumps.findIndex(d => d.id === id);
+  if (idx < 0) return;
+  dumps[idx] = { ...dumps[idx], notion_synced: synced };
+  await writeJson(KEYS.brainDumps, dumps);
+}
+
 // ── Outreach ─────────────────────────────────────────────────────────────────
 
 export async function getAllOutreach(): Promise<OutreachEntry[]> {
@@ -190,6 +198,23 @@ export async function saveDailyWrapUp(wrapup: DailyWrapUp): Promise<void> {
   if (idx >= 0) wrapups[idx] = wrapup;
   else wrapups.unshift(wrapup);
   await writeJson(KEYS.wrapups, wrapups.slice(0, 90));
+}
+
+export async function getDailyWrapUps(): Promise<DailyWrapUp[]> {
+  return readJson<DailyWrapUp>(KEYS.wrapups);
+}
+
+export async function getUnsyncedWrapUps(): Promise<DailyWrapUp[]> {
+  const wrapups = await readJson<DailyWrapUp>(KEYS.wrapups);
+  return wrapups.filter(w => !w.notion_synced && w.tasks_completed_count > 0);
+}
+
+export async function updateWrapUpSynced(date: string, synced: number): Promise<void> {
+  const wrapups = await readJson<DailyWrapUp>(KEYS.wrapups);
+  const idx = wrapups.findIndex(w => w.date === date);
+  if (idx < 0) return;
+  wrapups[idx] = { ...wrapups[idx], notion_synced: synced };
+  await writeJson(KEYS.wrapups, wrapups);
 }
 
 // ── No-op init (for compatibility) ──────────────────────────────────────────

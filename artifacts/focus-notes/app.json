@@ -20,7 +20,14 @@
       "backgroundColor": "#0D0F14"
     },
     "web": {
-      "favicon": "./assets/images/icon.png"
+      "favicon": "./assets/images/icon.png",
+      "name": "Focus Notes",
+      "shortName": "Focus Notes",
+      "description": "Calm, offline-first task capture for ADHD brains.",
+      "themeColor": "#7B61FF",
+      "backgroundColor": "#0D0F14",
+      "display": "standalone",
+      "orientation": "portrait"
     },
     "plugins": [
       [

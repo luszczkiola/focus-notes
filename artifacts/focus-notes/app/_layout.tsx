@@ -16,6 +16,8 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { useTaskStore } from '@/store/useTaskStore';
 import { useOutreachStore } from '@/store/useOutreachStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
+import { useSyncStore } from '@/store/useSyncStore';
+import { runBackgroundSync } from '@/lib/notionSync';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -26,6 +28,8 @@ function RootLayoutNav() {
   const loadSettings = useSettingsStore(s => s.load);
   const getAgingDays = useSettingsStore(s => s.getAgingDays);
   const getFadedDays = useSettingsStore(s => s.getFadedDays);
+  const settings = useSettingsStore(s => s.settings);
+  const setStatus = useSyncStore(s => s.setStatus);
 
   useEffect(() => {
     (async () => {
@@ -39,6 +43,19 @@ function RootLayoutNav() {
       }
     })();
   }, []);
+
+  useEffect(() => {
+    if (!settings.notion_token) return;
+    runBackgroundSync(
+      {
+        notion_token: settings.notion_token,
+        tasks_database_id: settings.tasks_database_id || undefined,
+        brain_dumps_page_id: settings.brain_dumps_page_id || undefined,
+        daily_wrapup_page_id: settings.daily_wrapup_page_id || undefined,
+      },
+      setStatus
+    ).catch(() => setStatus('error'));
+  }, [settings.notion_token]);
 
   return (
     <>

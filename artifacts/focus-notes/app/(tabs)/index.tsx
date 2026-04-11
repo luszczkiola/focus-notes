@@ -10,6 +10,7 @@ import {
   Modal,
   KeyboardAvoidingView,
   Keyboard,
+  Alert,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Swipeable } from 'react-native-gesture-handler';
@@ -149,6 +150,40 @@ export default function BrainDumpScreen() {
 
   const swipeableRefs = useRef<Map<string, Swipeable | null>>(new Map());
 
+  const [isRecording, setIsRecording] = useState(false);
+  const recognitionRef = useRef<any>(null);
+
+  const handleMicPress = useCallback(() => {
+    if (Platform.OS !== 'web') {
+      Alert.alert('Voice input', 'Voice input is available in the web version. Open the app in your browser to use it.');
+      return;
+    }
+    const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRec) {
+      Alert.alert('Not supported', 'Your browser does not support voice input. Try Chrome or Edge.');
+      return;
+    }
+    if (isRecording) {
+      recognitionRef.current?.stop();
+      setIsRecording(false);
+      return;
+    }
+    const recognition = new SpeechRec();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event: any) => {
+      const transcript: string = event.results[0][0].transcript;
+      setText(prev => prev.trim() ? prev.trim() + ' ' + transcript : transcript);
+      setIsRecording(false);
+    };
+    recognition.onerror = () => setIsRecording(false);
+    recognition.onend = () => setIsRecording(false);
+    recognitionRef.current = recognition;
+    recognition.start();
+    setIsRecording(true);
+  }, [isRecording]);
+
   const renderRightActions = (task: Task) => () => (
     <TouchableOpacity
       style={styles.swipeTodayAction}
@@ -284,8 +319,16 @@ export default function BrainDumpScreen() {
               textAlignVertical="top"
               color={colors.textPrimary}
             />
-            <TouchableOpacity style={styles.micBtn} activeOpacity={0.8}>
-              <Feather name="mic" size={18} color="#fff" />
+            <TouchableOpacity
+              style={[styles.micBtn, isRecording && styles.micBtnActive]}
+              activeOpacity={0.8}
+              onPress={handleMicPress}
+            >
+              <Feather
+                name={isRecording ? 'mic-off' : 'mic'}
+                size={18}
+                color={isRecording ? colors.quadrantRed : '#fff'}
+              />
             </TouchableOpacity>
           </View>
 
@@ -489,6 +532,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  micBtnActive: {
+    backgroundColor: colors.elevated,
+    borderWidth: 1,
+    borderColor: colors.quadrantRed,
   },
   captureBtn: {
     backgroundColor: colors.accent,

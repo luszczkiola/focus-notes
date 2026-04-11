@@ -15,6 +15,7 @@ import SharedHeader from '@/components/SharedHeader';
 import WrapUpModal from '@/components/WrapUpModal';
 import SettingsModal from '@/components/SettingsModal';
 import { useTaskStore } from '@/store/useTaskStore';
+import { useSyncStore } from '@/store/useSyncStore';
 
 const QUADRANT_COLORS: Record<string, string> = {
   urgent_important: colors.quadrantRed,
@@ -65,6 +66,13 @@ export default function TodayScreen() {
   const completeTask = useTaskStore(s => s.completeTask);
   const toggleToday = useTaskStore(s => s.toggleToday);
 
+  const syncStatus = useSyncStore(s => s.status);
+  const syncDotColor =
+    syncStatus === 'synced' ? colors.success :
+    syncStatus === 'syncing' ? colors.accent :
+    syncStatus === 'error' ? colors.quadrantRed :
+    'transparent';
+
   const activeTodayTasks = useMemo(() =>
     tasks.filter(t => t.is_today === 1 && t.status === 'active').slice(0, 3),
     [tasks]
@@ -101,6 +109,9 @@ export default function TodayScreen() {
             <Text style={styles.greeting}>{getGreeting()}</Text>
           </View>
           <View style={styles.headerButtons}>
+            {syncDotColor !== 'transparent' && (
+              <View style={[styles.syncDot, { backgroundColor: syncDotColor }]} />
+            )}
             <TouchableOpacity
               style={styles.iconBtn}
               onPress={() => setWrapUpVisible(true)}
@@ -234,8 +245,15 @@ const styles = StyleSheet.create({
   },
   headerButtons: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 4,
     marginTop: -4,
+  },
+  syncDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    marginRight: 4,
   },
   iconBtn: {
     width: 40,
