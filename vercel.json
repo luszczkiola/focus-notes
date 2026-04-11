@@ -1,7 +1,10 @@
 {
-  "buildCommand": "cd artifacts/focus-notes && pnpm exec expo export --platform web --output-dir dist",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm --filter @workspace/focus-notes run build",
   "outputDirectory": "artifacts/focus-notes/dist",
-  "installCommand": "pnpm install",
+  "env": {
+    "NODE_OPTIONS": "--max-old-space-size=2048"
+  },
   "routes": [
     { "handle": "filesystem" },
     { "src": "/(.*)", "dest": "/index.html" }
