@@ -6,8 +6,5 @@
     "NODE_OPTIONS": "--max-old-space-size=2048",
     "PNPM_VERSION": "10"
   },
-  "routes": [
-    { "handle": "filesystem" },
-    { "src": "/(.*)", "dest": "/index.html" }
-  ]
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }
