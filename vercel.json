@@ -1,9 +1,10 @@
 {
-  "installCommand": "pnpm install --frozen-lockfile",
+  "installCommand": "pnpm install",
   "buildCommand": "pnpm --filter @workspace/focus-notes run build",
   "outputDirectory": "artifacts/focus-notes/dist",
   "env": {
-    "NODE_OPTIONS": "--max-old-space-size=2048"
+    "NODE_OPTIONS": "--max-old-space-size=2048",
+    "PNPM_VERSION": "10"
   },
   "routes": [
     { "handle": "filesystem" },
